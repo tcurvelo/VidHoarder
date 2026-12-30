@@ -1,0 +1,7 @@
+services:
+  vidhoarder:
+    image: ghcr.io/tcurvelo/vidhoarder:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./cookies.txt:/app/cookies.txt:ro
