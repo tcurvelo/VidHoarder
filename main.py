@@ -41,7 +41,7 @@ async def handler(update: Update, context):
             logger.debug(f"{data=}")
 
             video = pathlib.Path(directory, data["filename"])
-            await update.message.reply_video(video, quote=True)
+            await update.message.reply_video(video, do_quote=True)
 
 
 def main(token: str):
