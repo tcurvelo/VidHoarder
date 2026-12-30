@@ -33,15 +33,23 @@ def download(url: str, directory: str):
 
 
 async def handler(update: Update, context):
-    urls = context.args or update.message.text.split()
+    urls = context.args or list(
+        update.message.parse_entities([MessageEntity.URL]).values()
+    )
     logger.info(urls)
     for url in urls:
-        with tempfile.TemporaryDirectory() as directory:
-            data = await asyncio.to_thread(download, url, directory)
-            logger.debug(f"{data=}")
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                data = await asyncio.to_thread(download, url, directory)
+                logger.debug(f"{data=}")
 
-            video = pathlib.Path(directory, data["filename"])
-            await update.message.reply_video(video, do_quote=True)
+                video = pathlib.Path(directory, data["filename"])
+                await update.message.reply_video(video, do_quote=True)
+        except Exception:
+            logger.exception(f"Failed to send {url}")
+            await update.message.reply_text(
+                f"Couldn't download this: {url}", do_quote=True
+            )
 
 
 def main(token: str):
