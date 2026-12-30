@@ -3,6 +3,7 @@ import asyncio
 import logging
 import os
 import pathlib
+import sys
 import tempfile
 
 from telegram import MessageEntity, Update
@@ -53,6 +54,10 @@ def main(token: str):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    # httpx logs request URLs, which contain the bot token
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
     if not (token := os.environ.get("TOKEN")):
-        logger.error("TOKEN is not set")
+        sys.exit("TOKEN is not set")
     main(token=token)
