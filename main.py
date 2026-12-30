@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+import asyncio
 import logging
 import os
 import pathlib
+import tempfile
 
 from telegram import MessageEntity, Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters
@@ -10,13 +12,17 @@ from yt_dlp import YoutubeDL
 logger = logging.getLogger(__name__)
 
 
-def download(url: str):
+def download(url: str, directory: str):
     data = {}
 
     def hook(p):
         data["filename"] = f"{p['info_dict']['id']}.{p['info_dict']['ext']}"
 
-    params = {"postprocessor_hooks": [hook], "outtmpl": "%(id)s.%(ext)s"}
+    params = {
+        "postprocessor_hooks": [hook],
+        "outtmpl": "%(id)s.%(ext)s",
+        "paths": {"home": directory},
+    }
     if pathlib.Path("cookies.txt").exists():
         params["cookiefile"] = "cookies.txt"
     with YoutubeDL(params=params) as ydl:
@@ -29,18 +35,16 @@ async def handler(update: Update, context):
     urls = context.args or update.message.text.split()
     logger.info(urls)
     for url in urls:
-        data = download(url)
-        logger.debug(f"{data=}")
+        with tempfile.TemporaryDirectory() as directory:
+            data = await asyncio.to_thread(download, url, directory)
+            logger.debug(f"{data=}")
 
-        with open(data["filename"], "rb") as video:
+            video = pathlib.Path(directory, data["filename"])
             await update.message.reply_video(video, quote=True)
-
-        logger.info(f"Removing {data['filename']}...")
-        pathlib.Path(data["filename"]).unlink()
 
 
 def main(token: str):
-    app = ApplicationBuilder().token(token).build()
+    app = ApplicationBuilder().token(token).concurrent_updates(True).build()
 
     app.add_handler(CommandHandler("download", handler))
     app.add_handler(MessageHandler(filters.Entity(MessageEntity.URL), handler))
