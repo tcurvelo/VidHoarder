@@ -6,3 +6,10 @@ updates:
       interval: "daily"
     allow:
       - dependency-name: "yt-dlp"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]
