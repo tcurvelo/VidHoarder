@@ -54,11 +54,14 @@ async def handler(update: Update, context):
             )
 
 
-def main(token: str):
+def main(token: str, allowed_users: list[str]):
     app = ApplicationBuilder().token(token).concurrent_updates(True).build()
 
-    app.add_handler(CommandHandler("download", handler))
-    app.add_handler(MessageHandler(filters.Entity(MessageEntity.URL), handler))
+    allowed = filters.User(username=allowed_users)
+    app.add_handler(CommandHandler("download", handler, filters=allowed))
+    app.add_handler(
+        MessageHandler(allowed & filters.Entity(MessageEntity.URL), handler)
+    )
 
     app.run_polling()
 
@@ -70,4 +73,6 @@ if __name__ == "__main__":
 
     if not (token := os.environ.get("TOKEN")):
         sys.exit("TOKEN is not set")
-    main(token=token)
+    if not (allowed_users := os.environ.get("ALLOWED_USERS")):
+        sys.exit("ALLOWED_USERS is not set")
+    main(token=token, allowed_users=allowed_users.split(","))

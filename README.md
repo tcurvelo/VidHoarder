@@ -8,7 +8,9 @@ Telegram bot for downloading social media videos.
 
 2. On your environment of choice, set the `TOKEN` env var as the provided token
 
-3. Run it as a regular python script
+3. Set the `ALLOWED_USERS` env var to the comma-separated Telegram usernames that can use the bot (case-sensitive, no spaces)
+
+4. Run it as a regular python script
 
     python main.py
 
