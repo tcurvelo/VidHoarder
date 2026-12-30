@@ -3,6 +3,7 @@ import asyncio
 import logging
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 
@@ -25,7 +26,8 @@ def download(url: str, directory: str):
         "paths": {"home": directory},
     }
     if pathlib.Path("cookies.txt").exists():
-        params["cookiefile"] = "cookies.txt"
+        # yt-dlp rewrites its cookie file, so give each download its own copy
+        params["cookiefile"] = shutil.copy("cookies.txt", directory)
     with YoutubeDL(params=params) as ydl:
         data["retcode"] = ydl.download([url])
 
